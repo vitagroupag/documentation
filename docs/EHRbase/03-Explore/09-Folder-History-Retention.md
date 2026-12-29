@@ -3,7 +3,7 @@
 The directory of an EHR is a versioned object. Each time it is updated or deleted, EHRbase keeps the previous version
 in its history. For directories that are large or change often, this history can take up a lot of storage.
 
-Since EHRbase 2.32.0 it is possible to configure how much of the folder data is kept in the history.
+EHRbase allows to configure how much of the folder data is kept in the history.
 
 ## Configuration
 

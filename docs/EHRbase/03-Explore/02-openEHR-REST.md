@@ -15,9 +15,8 @@ HIP EHRbase supports all endpoints except ADL2 Templates, and it supports versio
 
 ## System API
 
-Since EHRbase 2.39.0 the [System API](https://specifications.openehr.org/releases/ITS-REST/latest/system.html) of the
-openEHR REST API is available. It allows clients to discover the product, its version and the supported parts of the
-API:
+EHRbase provides the [System API](https://specifications.openehr.org/releases/ITS-REST/latest/system.html) of the
+openEHR REST API. It allows clients to discover the product, its version and the supported parts of the API:
 
 ```bash
 curl -X OPTIONS http://localhost:8080/ehrbase/rest/openehr/v1
@@ -40,5 +39,4 @@ curl -X OPTIONS http://localhost:8080/ehrbase/rest/openehr/v1
 ```
 
 * `endpoints` only contains `/admin` if the [Admin API](03-Admin-REST.md) is activated.
-* The `Allow` response header lists the supported HTTP methods.
 * With authentication enabled, the request requires the same permission as any other request to the openEHR API.

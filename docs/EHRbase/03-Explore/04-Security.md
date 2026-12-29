@@ -64,12 +64,7 @@ There are multiple libraries for many frameworks available that can be used for 
 ### Roles
 
 EHRbase reads the roles of a user from the `realm_access.roles` claim of the JWT. Role names are compared
-case-insensitively.
-
-:::warning
-Since EHRbase 2.39.0 the `scope` claim is no longer evaluated. A scope such as `profile` does not grant any permission.
-Users that got their roles through scopes need them assigned in `realm_access.roles`.
-:::
+case-insensitively. The `scope` claim is not evaluated, a scope such as `profile` does not grant any permission.
 
 Each permission can be bound to a list of roles:
 
@@ -109,8 +104,8 @@ The former single role properties `security.oauth2UserRole` (`SECURITY_OAUTH2USE
 
 ## Additional endpoint authorizations
 
-Since EHRbase 2.35.0 further endpoints, e.g. the ones provided by a plugin, can be bound to roles using
-`security.additional-authorizations`. Each entry supports the following properties:
+Endpoints that are not part of the APIs listed above, e.g. the status endpoint or the OpenAPI definition, can be
+bound to roles using `security.additional-authorizations`. Each entry supports the following properties:
 
 | Property       | Description                                                                                                                                                          |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -122,13 +117,13 @@ Since EHRbase 2.35.0 further endpoints, e.g. the ones provided by a plugin, can 
 security:
   additional-authorizations:
     - auth-type: OAUTH
-      path-pattern: /plugin/reports/**
+      path-pattern: /rest/status
       roles:
         - ADMIN
-        - REPORTING
-    - path-pattern: /plugin/export/{id}
+        - MONITORING
+    - path-pattern: /v3/api-docs/**
       roles:
-        - USER
+        - ADMIN
 ```
 
 * The rules are evaluated after the rules for the openEHR API, the Admin API, the Item Tag API and the EHRscape API.
@@ -137,12 +132,9 @@ security:
 * Role names other than the keywords must be written in upper case when using OAuth2.
 * Basic Auth only knows the roles `ADMIN` and `USER`.
 
-Since EHRbase 2.36.0 the `path-pattern` is parsed as a Spring `PathPattern`. An invalid pattern prevents EHRbase from
-starting.
-
-* The pattern must start with `/`.
-* `**` is only accepted at the end of a pattern.
-* Path segments can be captured with `{segment}`, the remaining path with `{*path}`.
+The `path-pattern` follows the syntax of a Spring
+[PathPattern](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/util/pattern/PathPattern.html).
+An invalid pattern prevents EHRbase from starting.
 
 ## Management
 
@@ -158,11 +150,6 @@ The management role depends on the authentication type:
 
 * Basic Auth: both the user and the admin user have access.
 * OAuth2: users with one of the `security.oauth2ManagementRoles`. If these are not configured, the admin roles are used.
-
-:::warning
-Since EHRbase 2.39.0 the default is `PRIVATE` instead of `ADMIN_ONLY`, and `PRIVATE` no longer grants access to any
-authenticated user. With OAuth2, configure `security.oauth2ManagementRoles` if not only administrators need access.
-:::
 
 In addition, write-access to all management endpoints is protected against CSRF by default. This protection can be
 disabled using `ehrbase.security.management.endpoints.web.csrf-validation-enabled=false`.

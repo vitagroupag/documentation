@@ -114,8 +114,6 @@ Each provider below `validation.external-terminology.provider.<name>` supports t
 | `retry.initial-backoff-millis`     | `100`         | Wait time before the first retry. It grows with each further retry.                                      |
 | `enable-metrics`                   | `true`        | Records metrics for the HTTP calls to the server, see [Status and metrics](07-Status-And-Metrics.md).    |
 
-The connection, timeout, retry and metrics properties are available since EHRbase 2.32.0.
-
 A request is retried in case of connection errors, timeouts and the HTTP status codes `404`, `408`, `429`, `500`, `502`
 and `504`.
 
@@ -136,21 +134,20 @@ validation:
 
 ### ValueSet validation mode
 
-Since EHRbase 2.33.0 the `valueset-validation-mode` of a provider controls which FHIR operation is used to check a code
-against a ValueSet:
+The `valueset-validation-mode` of a provider controls which FHIR operation is used to check a code against a ValueSet:
 
-| Mode          | FHIR operation                                                            |
-|---------------|---------------------------------------------------------------------------|
-| `CODE_SYSTEM` | (default) `ValueSet/$validate-code` with the parameters `code` and `system` |
-| `CODING`      | `ValueSet/$validate-code` with the parameter `coding`                     |
-| `EXPAND`      | `ValueSet/$expand`                                                        |
+| Mode          | FHIR operation                                                                                                                                 |
+|---------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `CODE_SYSTEM` | (default) [ValueSet/$validate-code](https://hl7.org/fhir/R4/valueset-operation-validate-code.html) with the parameters `code` and `system`      |
+| `CODING`      | [ValueSet/$validate-code](https://hl7.org/fhir/R4/valueset-operation-validate-code.html) with the parameter `coding`                           |
+| `EXPAND`      | [ValueSet/$expand](https://hl7.org/fhir/R4/valueset-operation-expand.html)                                                                     |
 
 With `EXPAND`, EHRbase retrieves the expansion of the ValueSet page by page and searches for an entry with the code and
 the terminology of the submitted value. Use it for terminology servers that do not provide a suitable `$validate-code`
 operation. ValueSets with an expansion of more than 500 pages are rejected.
 
 The mode has no effect on constraints that refer to a CodeSystem. These are always checked with
-`CodeSystem/$validate-code`.
+[CodeSystem/$validate-code](https://hl7.org/fhir/R4/codesystem-operation-validate-code.html).
 
 ```yaml
 validation:
