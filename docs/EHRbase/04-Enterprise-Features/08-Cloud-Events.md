@@ -10,8 +10,8 @@ HIP EHRbase publishes an event whenever an EHR or a composition is created, upda
 RabbitMQ, where any number of services can consume them. HIP uses these events to notify external systems through
 webhooks.
 
-In contrast to an [Event Trigger](04-Event-Trigger.md), no rules have to be defined. Every change is published, and the
-events only contain identifiers and metadata, no clinical data.
+In contrast to an [Event Trigger](04-Event-Trigger.md), no rules have to be defined. The events only contain
+identifiers and metadata, no clinical data.
 
 ## Events
 
@@ -108,8 +108,8 @@ Cloud Events are part of the [Event Trigger](04-Event-Trigger.md) feature, which
 | `EVENTTRIGGER_HIPEVENTS_ENABLED` | `event-trigger.hipevents.enabled`  | `false`     | Enables the publishing of Cloud Events.    |
 | `HIP_EVENT_RABBITMQ_HOST`        | `hip.event.rabbitmq.host`          | `localhost` | RabbitMQ host.                             |
 | `HIP_EVENT_RABBITMQ_PORT`        | `hip.event.rabbitmq.port`          | `5672`      | RabbitMQ port.                             |
-| `HIP_EVENT_RABBITMQ_USERNAME`    | `hip.event.rabbitmq.username`      | `guest`     | RabbitMQ username.                         |
-| `HIP_EVENT_RABBITMQ_PASSWORD`    | `hip.event.rabbitmq.password`      | `guest`     | RabbitMQ password.                         |
+| `HIP_EVENT_RABBITMQ_USERNAME`    | `hip.event.rabbitmq.username`      |             | RabbitMQ username.                         |
+| `HIP_EVENT_RABBITMQ_PASSWORD`    | `hip.event.rabbitmq.password`      |             | RabbitMQ password.                         |
 | `HIP_EVENT_RABBITMQ_VIRTUALHOST` | `hip.event.rabbitmq.virtual-host`  | `/`         | RabbitMQ virtual host.                     |
 | `HIP_EVENT_RABBITMQ_SSL_ENABLED` | `hip.event.rabbitmq.ssl.enabled`   | `false`     | Connects to RabbitMQ using TLS.            |
 
