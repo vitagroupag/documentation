@@ -79,7 +79,7 @@ In the response payload, you should find the EHR ID. This ID will be needed for 
 }
 ```
 
-If the request did not specify the `Prefer` header or you used `return=minimal`, the `ehr_id` can be retrieved from the `etag` response header.
+If the request did not specify the `Prefer` header or you used `return=minimal`, the `ehr_id` can be retrieved from the `ETag` response header, e.g. `ETag: W/"7d44b88c-4199-4bad-97dc-d78268e01398"`. With `Prefer: return=identifier` the response body only contains the `ehr_id`.
 
 ## openEHR SDK
 
