@@ -1,6 +1,6 @@
 ---
 title: Transaction Compensation
-description: Within HIP, EHRbase is one among over 40 services. To ensure data integrity across the various services, HIP implements the Saga Pattern for distributed transactions. The Transaction Compensation Plugin (based on Rabbit MQ) allows to orchestrate transactions (e.g., rollbacks) across the services.
+description: To ensure data integrity across services, HIP implements the Saga Pattern for distributed transactions. The Transaction Compensation feature allows rolling back transactions.
 ---
 
 # Transaction Compensation
@@ -14,10 +14,6 @@ The transaction compensation uses the openEHR Contribution objects for the rollb
 :::note
 In combination with [multi-tenancy](06-Multi-Tenancy.md), the transaction compensations are tenant bound.
 :::
-
-## Parameters / Environment Variables
-
-The Transaction Compensation feature does not need any parameters to be provided.
 
 ## REST API
 

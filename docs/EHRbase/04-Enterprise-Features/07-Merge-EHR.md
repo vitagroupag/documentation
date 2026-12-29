@@ -22,14 +22,6 @@ Merging behavior:
 2. Folders of the source EHR are deleted.
 :::
 
-## Configuration
-
-The Merge EHR operation is available by default as an admin operation. The only configuration for it is the already existing admin api context path configuration.
-
-| Property                 | Env Variable           | Use                                                               | Example          |
-|--------------------------|------------------------|-------------------------------------------------------------------|------------------|
-| `admin-api.context-path` | `ADMINAPI_CONTEXTPATH` | Configures the Admin API context path for all the admin endpoints | `/rest/admin`    |
-
 ## REST API
 
 For merging 2 EHRs and checking on the status checkout the [Merge EHR Admin API](/api/hip-ehrbase/admin#tag/Admin-EHR-Merge).

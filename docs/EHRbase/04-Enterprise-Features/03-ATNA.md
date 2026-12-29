@@ -1,6 +1,6 @@
 ---
 title: ATNA Logs
-description: The IHE ATNA (Audit Trail and Node Authentication) Profile defines various measures on system security. The EHRbase ATNA Logging Plugin implements the logging specification of the profile which uses the Syslog protocol over TLS.
+description: The IHE ATNA (Audit Trail and Node Authentication) Profile defines various measures on system security. HIP EHRbase implements the logging specification of the profile.
 ---
 
 # ATNA Logs
@@ -64,17 +64,6 @@ The following services are covered by ATNA Logging:
   - **Query**
     - Delete query
 
-## Configuration
-
-| Property                            | ENV                               | Use                                                                                          | Example                                |
-|-------------------------------------|-----------------------------------|----------------------------------------------------------------------------------------------|----------------------------------------|
-| `ipf.atna.audit-enabled`            | `IPF_ATNA_AUDITENABLED`           | Whether to enable ATNA audit feature                                                         | `"true"`                               |
-| `ipf.atna.audit-enterprise-site-id` | `IPF_ATNA_AUDITENTERPRISESITEID`  | Enterprise Site ID (CDR Base Tenant ID is used)                                              | `1f332a66-0e57-11ed-861d-0242ac120002` |
-| `ipf.atna.audit-repository-host`    | `IPF_ATNA_AUDITREPOSITORYHOST`    | Audit repository host                                                                        | `localhost `                           |
-| `ipf.atna.audit-repository-port`    | `IPF_ATNA_AUDITREPOSITORYPORT`    | Audit repository port                                                                        | `514 `                                 |
-| `ipf.atna.audit-source-id`          | `IPF_ATNA_AUDITSOURCEID`          | Audit source ID                                                                              |                                        |
-| `ipf.atna.audit-value-if-missing`   | `IPF_ATNA_AUDITVALUEIFMISSING`    | Value used for mandatory elements that are empty.                                            | `UNKNOWN`                              |
-| `ehrbase.atna.supressLoginEvents`   | `EHRBASE_ATNA_SUPRESSLOGINEVENTS` | Disables auditing of the login events by ATNA logs. Events are only present for `BASIC` auth | `true`                                 |
 ## ATNA Message Example and Mapping
 
 The code listing shows an example ATNA message that is created whenever a user creates an electronic health record object (EHR) in EHRbase. The user information is either extracted from the Basic Auth credentials or from the OAuth2 JWT Token.
@@ -94,9 +83,7 @@ The code listing shows an example ATNA message that is created whenever a user c
         NetworkAccessPointTypeCode="2">
         <RoleIDCode csd-code="110152" codeSystemName="DCM" originalText="Destination Role ID" />
     </ActiveParticipant>
-    <AuditSourceIdentification AuditEnterpriseSiteID="1f332a66-0e57-11ed-861d-0242ac
-
-120002" AuditSourceID="ehrbase">
+    <AuditSourceIdentification AuditEnterpriseSiteID="1f332a66-0e57-11ed-861d-0242ac120002" AuditSourceID="ehrbase">
         <AuditSourceTypeCode csd-code="4" codeSystemName="DCM" originalText="Application Server Process or Thread" />
     </AuditSourceIdentification>
     <ParticipantObjectIdentification ParticipantObjectID="ae1d91f9-43c4-4ed9-bea0-51e2f1494e0b"
@@ -120,93 +107,3 @@ The code listing shows an example ATNA message that is created whenever a user c
 | ParticipantObjectID [Stored queries]                       | Creation and execution of stored queries are part of the transaction          | "a) ParticipantObjectTypeCode=2, ParticipantObjectIDTypeCode.originalText=URI, and ParticipantObjectID in the form  b) ParticipantObjectTypeCode=2, ParticipantObjectIDTypeCode.originalText=Search Criteria, and ParticipantObjectID as the qualified name of the query"               |
 | ParticipantObjectID [Application Activity]                 | Application events like start up                                              | ActiveParticipant.UserId=The identity of the process started or stopped or the person or process starting or stopping the Application                                                                                                                                                   |
 | NetworkAccessPointID                                       | Identification of the user device that creates the audit record               | The IP address of the requesting client                                                                                                                                                                                                                                                 |
-
-
-## Set up an Audit Repository
-
-The easiest way to install and configure your own Audit Record Repository instance is to use the Elastic Stack together with Docker.
-
-### Step 1: Create the Docker Compose file
-
-The following Docker Compose file installs and configures Elasticsearch, Kibana, and Logstash according to the default configuration used in CDR Base.
-
-```yaml
-services:
-  elasticsearch:
-    image: elasticsearch:7.7.0
-    hostname: elasticsearch
-    environment:
-      - "discovery.type=single-node"
-    ports:
-      - 9200:9200
-      - 9300:9300
-    networks:
-      - elastic-network
-  kibana:
-    image: kibana:7.7.0
-    hostname: kibana
-    ports:
-      - 5601:5601
-    links:
-      - elasticsearch:elasticsearch
-    depends_on:
-      - elasticsearch
-    networks:
-      - elastic-network
-  logstash:
-    image: logstash:7.7.0
-    hostname: logstash
-    ports:
-      - 9600:9600
-      - 8089:8089
-      - 514:514/udp
-    volumes:
-      - ./logstash:/usr/share/logstash/pipeline/
-    links:
-      - elasticsearch:elasticsearch
-    depends_on:
-      - elasticsearch
-    networks:
-      - elastic-network
-networks:
-  elastic-network: {}
-```
-
-### Step 2: Create the Docker Compose file
-
-The second step is the configuration of Logstash to enable the support of the Syslog Protocol and DICOM Audit Trail Message
-
- Format Profile. The following configuration file has to be stored in the directory referenced in the volume mounted in the logstash service declared in the Docker Compose file above (i.e. ./logstash/logstash.conf).
-
-```text
-input {
-  udp {
-    port => 514
-  }
-}
-filter {
-  grok {
-    match => {
-      "message" => "<%{NONNEGINT:syslog_header_pri}>%{NONNEGINT:syslog_header_version}%{SPACE}(?:-|%{TIMESTAMP_ISO8601})%{SPACE}(?:-|%{IPORHOST:syslog_header_hostname})%{SPACE}(?:%{SYSLOG5424PRINTASCII:syslog_header_app-name}|-)%{SPACE}(?:-|%{SYSLOG5424PRINTASCII:syslog_header_procid})%{SPACE}(?:-|%{SYSLOG5424PRINTASCII:syslog_header_msgid})%{SPACE}(?:-|(?<syslog_structured_data>(\[.*?[^\\]\])+))(?:%{SPACE}%{GREEDYDATA:syslog_message}|)"
-    }
-  }
-  xml {
-    store_xml => true
-    target => "AuditMessage"
-    force_array => false
-    source => "syslog_message"
-  }
-  mutate {
-    remove_field => [ "@timestamp", "@version", "message", "host" ]
-  }
-}
-output {
-  elasticsearch { hosts => ["elasticsearch:9200"] }
-}
-```
-
-### Step 3: Start your Audit Repository instance
-
-```bash
-docker-compose -f docker-compose-audit.yml up
-```
