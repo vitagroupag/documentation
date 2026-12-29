@@ -15,7 +15,7 @@ The Status and Metrics API interface is available at the `/management` resource 
 
 ## Security
 
-Since the Status and Metric endpoints provide such valuable information they are secured by EHRbase integrated security solutions. If you are using at least the Basic Auth method to secure incoming requests the endpoints are only available for users with the Admin-Role.
+Since the Status and Metric endpoints provide such valuable information they are secured by EHRbase integrated security solutions. If you are using at least the Basic Auth method to secure incoming requests the endpoints are only available for users with a management role.
 
 If you want to access specific metric and health endpoint from a statistics and management service ensure not sending the passwords in clear text. For Basic Auth encode them into a Base64 string as described here: EHRbase Security docs.
 
@@ -23,8 +23,8 @@ If you want to access specific metric and health endpoint from a statistics and 
 All auth methods can be attacked easily if you do not use HTTPS encrypted communication outside trusted networks as internal VPN or secured cloud system networks. Ensure to secure your environment properly.
 
 Access to the endpoints can further be configured for specific use cases:
-* Admin Only - only authenticated users with the admin role are allowed access
-* Private - any authenticated user is allowed access
+* Private - (default) only authenticated users with a management role are allowed access
+* Admin Only - (deprecated) only authenticated users with the admin role are allowed access
 * Public - any user, authenticated or not is allowed access
 
 The above access can be configured for both Basic and Oauth2 security types, only when XACML is not enabled. More details on the [Security page](04-Security.md#management).

@@ -45,38 +45,118 @@ and add it in the Authorization header with `Basic {Base64 encoded string}`.
 ## OAuth2
 
 OAuth2 uses an external authentication server realm to authenticate a user and provide additional
-information about the role of each user.
+information about the roles of each user.
 
 To start EHRbase with OAuth2 support and configure the external server use one of the following
 configuration methods:
 
-| ENV                                                   | .yml                                                   | Value to set            | Default                                     |
-|-------------------------------------------------------|--------------------------------------------------------|-------------------------|---------------------------------------------|
-| `SECURITY_AUTHTYPE`                                   | `security.authType`                                    | `OAUTH`                 | `NONE`                                      |
-| `SECURITY_OAUTH2USERROLE`                             | `security.oauth2UserRole`                              | Desired user role name  | `USER`                                      |
-| `SECURITY_OAUTH2ADMINROLE`                            | `security.oauth2AdminRole`                             | Desired admin role name | `ADMIN`                                     |
-| `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | `spring.security.oauth2.resourceserver.jwt.issuer-uri` | Your realm base url     | `http://localhost:8081/auth/realms/ehrbase` |
+| ENV                                                   | .yml                                                   | Value to set        | Default                                     |
+|-------------------------------------------------------|--------------------------------------------------------|---------------------|---------------------------------------------|
+| `SECURITY_AUTHTYPE`                                   | `security.authType`                                    | `OAUTH`             | `NONE`                                      |
+| `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | `spring.security.oauth2.resourceserver.jwt.issuer-uri` | Your realm base url | `http://localhost:8081/auth/realms/ehrbase` |
 
 The realm, client and all other settings must be done inside the corresponding authentication
 server.
-The user and admin role names are configurable, enabling compatibility with authentication servers which are opinionated
-on the names of custom OAuth roles or scopes. EHRBase will look for the admin/user role in the `realm_access.roles` and
-`scope` claims of the JWT provided on an authenticated request.
 
 The clients must be implemented / configured to use the external authentication server as well.
 There are multiple libraries for many frameworks available that can be used for this.
 
+### Roles
+
+EHRbase reads the roles of a user from the `realm_access.roles` claim of the JWT. Role names are compared
+case-insensitively. The `scope` claim is not evaluated, a scope such as `profile` does not grant any permission.
+
+Each permission can be bound to a list of roles:
+
+| Permission                                  | ENV                              | .yml                             | Default                         |
+|---------------------------------------------|----------------------------------|----------------------------------|---------------------------------|
+| openEHR API, Item Tag API and EHRscape API  | `SECURITY_OAUTH2OPENEHRROLES`    | `security.oauth2OpenehrRoles`    | `USER`, `ADMIN`                 |
+| Admin API                                   | `SECURITY_OAUTH2ADMINROLES`      | `security.oauth2AdminRoles`      | `ADMIN`                         |
+| Management endpoints                        | `SECURITY_OAUTH2MANAGEMENTROLES` | `security.oauth2ManagementRoles` | Value of the Admin API roles    |
+| Basic access only                           | `SECURITY_OAUTH2ACCESSONLYROLES` | `security.oauth2AccessOnlyRoles` | none                            |
+
+* Several roles are set as a comma separated list, e.g. `SECURITY_OAUTH2OPENEHRROLES=CLINICIAN,NURSE`.
+* Basic access covers every resource that is not part of an API listed above, e.g. the Swagger UI or the status
+  endpoint. The openEHR and admin roles include basic access.
+* The management roles apply when `management.endpoints.web.access` is set to `PRIVATE`, see [Management](#management).
+* The welcome page is available without authentication.
+
+A configuration that separates clinical users, administrators and a monitoring system could look like this:
+
+```yaml
+security:
+  authType: OAUTH
+  oauth2OpenehrRoles:
+    - CLINICIAN
+    - EHRBASE_ADMIN
+  oauth2AdminRoles:
+    - EHRBASE_ADMIN
+  oauth2ManagementRoles:
+    - EHRBASE_ADMIN
+    - MONITORING
+```
+
+:::note
+The former single role properties `security.oauth2UserRole` (`SECURITY_OAUTH2USERROLE`) and `security.oauth2AdminRole`
+(`SECURITY_OAUTH2ADMINROLE`) are still supported. They are used as fallback for `security.oauth2OpenehrRoles` and
+`security.oauth2AdminRoles` as long as these are not configured.
+:::
+
+## Additional endpoint authorizations
+
+Endpoints that are not part of the APIs listed above, e.g. the status endpoint or the OpenAPI definition, can be
+bound to roles using `security.additional-authorizations`. Each entry supports the following properties:
+
+| Property       | Description                                                                                                                                                          |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `auth-type`    | Authentication type the rule applies to: `BASIC` or `OAUTH`. If omitted, the rule applies to both.                                                                    |
+| `path-pattern` | Request path to secure, relative to the context path of EHRbase (`/ehrbase`).                                                                                         |
+| `roles`        | Roles that are allowed to access the path. The keywords `ADMIN` and `USER` stand for the configured admin roles and openEHR roles. Other values are used as role names. |
+
+```yaml
+security:
+  additional-authorizations:
+    - auth-type: OAUTH
+      path-pattern: /rest/status
+      roles:
+        - ADMIN
+        - MONITORING
+    - path-pattern: /v3/api-docs/**
+      roles:
+        - ADMIN
+```
+
+* The rules are evaluated after the rules for the openEHR API, the Admin API, the Item Tag API and the EHRscape API.
+  Requests to these APIs can not be reconfigured.
+* The rules are evaluated before the rules for the management endpoints.
+* Role names other than the keywords must be written in upper case when using OAuth2.
+* Basic Auth only knows the roles `ADMIN` and `USER`.
+
+The `path-pattern` follows the syntax of a Spring
+[PathPattern](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/util/pattern/PathPattern.html).
+An invalid pattern prevents EHRbase from starting.
+
 ## Management
 
-Access to the management(actuator) endpoints can be configured through the `management.endpoints.web.access` property
-(supported values: `ADMIN_ONLY`, `PRIVATE`, `PUBLIC`, default: `ADMIN_ONLY`).
+Access to the management(actuator) endpoints can be configured through the `management.endpoints.web.access` property:
+
+| Value        | Access                                                                                                                       |
+|--------------|------------------------------------------------------------------------------------------------------------------------------|
+| `PRIVATE`    | (default) Authenticated users with a management role.                                                                         |
+| `ADMIN_ONLY` | (deprecated) Authenticated users with an admin role.                                                                          |
+| `PUBLIC`     | No authentication needed. The `shutdown` endpoint is excluded and stays protected.                                            |
+
+The management role depends on the authentication type:
+
+* Basic Auth: both the user and the admin user have access.
+* OAuth2: users with one of the `security.oauth2ManagementRoles`. If these are not configured, the admin roles are used.
 
 In addition, write-access to all management endpoints is protected against CSRF by default. This protection can be
 disabled using `ehrbase.security.management.endpoints.web.csrf-validation-enabled=false`.
 
 All EHRbase management configurations:
 
-| ENV                                                               | .yml                                                                | Default      |
-|-------------------------------------------------------------------|---------------------------------------------------------------------|--------------|
-| `MANAGEMENT_ENDPOINT_WEB_ACCESS`                                  | `management.endpoints.web.access`                                   | `ADMIN_ONLY` |
-| `EHRBASE_SECURITY_MANAGEMENT_ENDPOINTS_WEB_CSRFVALIDATIONENABLED` | `ehrbase.security.management.endpoints.web.csrf-validation-enabled` | `true`       |
+| ENV                                                               | .yml                                                                | Default   |
+|-------------------------------------------------------------------|---------------------------------------------------------------------|-----------|
+| `MANAGEMENT_ENDPOINTS_WEB_ACCESS`                                 | `management.endpoints.web.access`                                   | `PRIVATE` |
+| `EHRBASE_SECURITY_MANAGEMENT_ENDPOINTS_WEB_CSRFVALIDATIONENABLED` | `ehrbase.security.management.endpoints.web.csrf-validation-enabled` | `true`    |

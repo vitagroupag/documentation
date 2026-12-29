@@ -19,7 +19,12 @@ const config: Config = {
     projectName: "EHRbase", // Usually your repo name.
 
     onBrokenLinks: "throw",
-    onBrokenMarkdownLinks: "warn",
+    onBrokenAnchors: "throw",
+    markdown: {
+        hooks: {
+            onBrokenMarkdownLinks: "warn",
+        },
+    },
 
     // Even if you don't use internationalization, you can use this field to set
     // useful metadata like html lang. For example, if your site is Chinese, you
@@ -50,37 +55,18 @@ const config: Config = {
                 },
             } satisfies Preset.Options,
         ],
-        [
-            "redocusaurus",
-            {
-                specs: [
-                    {
-                        id: "hip-ehrbase-admin",
-                        spec: "api/ehrbase-admin.json",
-                        route: "/api/hip-ehrbase/admin",
-                    },
-                    {
-                        id: "hip-ehrbase-enterprise",
-                        spec: "api/hip-ehrbase-enterprise.yml",
-                        route: "/api/hip-ehrbase/enterprise",
-                    },
-                    {
-                        id: "hip-ehrbase-ehr",
-                        spec: "api/ehrbase-openehr.json",
-                        route: "/api/hip-ehrbase/openehr",
-                    },
-                    {
-                        id: "hip-ehrbase-tags",
-                        spec: "api/ehrbase-tags-experimental.json",
-                        route: "/api/hip-ehrbase/tags",
-                    }
-                ],
-                theme: {
-                    // Change with your site colors
-                    primaryColor: "#E62249"
+    ],
+
+    plugins: [
+        // The API reference pages in src/pages/api import the OpenAPI files in api/. This loads the YAML ones.
+        function yamlLoader() {
+            return {
+                name: "yaml-loader",
+                configureWebpack() {
+                    return {module: {rules: [{test: /\.ya?ml$/, use: "yaml-loader"}]}};
                 },
-            },
-        ],
+            };
+        },
     ],
 
     themeConfig: {

@@ -95,6 +95,71 @@ validation:
 * As mention above, `fhir` is the only type currently supported.
 * The `url` property is the base URL of the terminology server.
 
+### Provider properties
+
+Each provider below `validation.external-terminology.provider.<name>` supports the following properties:
+
+| Key                                | Default Value | Description                                                                                              |
+|------------------------------------|---------------|----------------------------------------------------------------------------------------------------------|
+| `type`                             |               | Type of the provider. Only `fhir` is supported.                                                          |
+| `url`                              |               | Base URL of the terminology server.                                                                      |
+| `oauth2-client`                    |               | Name of the OAuth2 client registration used to access the server, see [Using OAuth2](#using-oauth2).     |
+| `valueset-validation-mode`         | `CODE_SYSTEM` | How codes are validated against a ValueSet, see [ValueSet validation mode](#valueset-validation-mode).   |
+| `max-connections`                  | `50`          | Maximum number of connections to the server.                                                             |
+| `max-pending-connections`          | `100`         | Maximum number of requests waiting for a free connection.                                                |
+| `max-connection-idle-time-seconds` | `240`         | Time after which an idle connection is closed.                                                           |
+| `max-connection-life-time-seconds` | `600`         | Maximum lifetime of a connection.                                                                        |
+| `response-timeout-seconds`         | `10`          | Time to wait for the response of the server.                                                             |
+| `retry.attempts`                   | `3`           | Number of retries for a failed request.                                                                  |
+| `retry.initial-backoff-millis`     | `100`         | Wait time before the first retry. It grows with each further retry.                                      |
+| `enable-metrics`                   | `true`        | Records metrics for the HTTP calls to the server, see [Status and metrics](07-Status-And-Metrics.md).    |
+
+A request is retried in case of connection errors, timeouts and the HTTP status codes `404`, `408`, `429`, `500`, `502`
+and `504`.
+
+```yaml
+validation:
+  external-terminology:
+    enabled: true
+    provider:
+      fhir-server-1:
+        type: fhir
+        url: https://r4.ontoserver.csiro.au/fhir
+        max-connections: 20
+        response-timeout-seconds: 5
+        retry:
+          attempts: 2
+          initial-backoff-millis: 200
+```
+
+### ValueSet validation mode
+
+The `valueset-validation-mode` of a provider controls which FHIR operation is used to check a code against a ValueSet:
+
+| Mode          | FHIR operation                                                                                                                                 |
+|---------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `CODE_SYSTEM` | (default) [ValueSet/$validate-code](https://hl7.org/fhir/R4/valueset-operation-validate-code.html) with the parameters `code` and `system`      |
+| `CODING`      | [ValueSet/$validate-code](https://hl7.org/fhir/R4/valueset-operation-validate-code.html) with the parameter `coding`                           |
+| `EXPAND`      | [ValueSet/$expand](https://hl7.org/fhir/R4/valueset-operation-expand.html)                                                                     |
+
+With `EXPAND`, EHRbase retrieves the expansion of the ValueSet page by page and searches for an entry with the code and
+the terminology of the submitted value. Use it for terminology servers that do not provide a suitable `$validate-code`
+operation. ValueSets with an expansion of more than 500 pages are rejected.
+
+The mode has no effect on constraints that refer to a CodeSystem. These are always checked with
+[CodeSystem/$validate-code](https://hl7.org/fhir/R4/codesystem-operation-validate-code.html).
+
+```yaml
+validation:
+  external-terminology:
+    enabled: true
+    provider:
+      fhir-server-1:
+        type: fhir
+        url: https://r4.ontoserver.csiro.au/fhir
+        valueset-validation-mode: EXPAND
+```
+
 ### Using provider with Two-Way SSL
 
 If the remote terminology server requires to establish a communication channel using Two-Way SSL (Mutual Authentication), EHRBase can setup the SSL context used by HTTP client with the following configuration properties:
