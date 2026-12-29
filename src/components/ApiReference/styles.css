@@ -1,0 +1,19 @@
+@import "@scalar/api-reference-react/style.css";
+@import "./scalar-docusaurus-theme.css";
+
+/* Keeps the menu bar that Scalar shows on narrow screens below the navbar of the site. */
+.scalar-api-reference {
+    --scalar-custom-header-height: var(--ifm-navbar-height);
+}
+
+/* On narrow screens the menu opens below that bar and fills the rest of the screen. */
+@media screen and (max-width: 996px) {
+    .scalar-api-reference .t-doc__sidebar {
+        top: calc(var(--ifm-navbar-height) + var(--scalar-header-height, 50px)) !important;
+        bottom: 0;
+        left: 0;
+        width: 100dvw !important;
+        height: auto !important;
+        max-height: none;
+    }
+}

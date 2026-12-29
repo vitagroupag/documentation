@@ -54,48 +54,15 @@ const config: Config = {
                 },
             } satisfies Preset.Options,
         ],
-        [
-            "redocusaurus",
-            {
-                specs: [
-                    {
-                        id: "hip-ehrbase-admin",
-                        spec: "api/ehrbase-admin.json",
-                        route: "/api/hip-ehrbase/admin",
-                    },
-                    {
-                        id: "hip-ehrbase-enterprise",
-                        spec: "api/hip-ehrbase-enterprise.yml",
-                        route: "/api/hip-ehrbase/enterprise",
-                    },
-                    {
-                        id: "hip-ehrbase-ehr",
-                        spec: "api/ehrbase-openehr.json",
-                        route: "/api/hip-ehrbase/openehr",
-                    },
-                    {
-                        id: "hip-ehrbase-tags",
-                        spec: "api/ehrbase-tags-experimental.json",
-                        route: "/api/hip-ehrbase/tags",
-                    }
-                ],
-                theme: {
-                    // Change with your site colors
-                    primaryColor: "#E62249"
-                },
-            },
-        ],
     ],
 
     plugins: [
-        // Redoc's OpenAPI parser pulls the Node build of the "debug" package into the server bundle through
-        // "https-proxy-agent". The webpack defines of the Redoc theme turn it into invalid JavaScript, which
-        // breaks the static site generation. The proxy agent is not needed to render the API reference.
-        function redocServerBundleFix() {
+        // The API reference pages in src/pages/api import the OpenAPI files in api/. This loads the YAML ones.
+        function yamlLoader() {
             return {
-                name: "redoc-server-bundle-fix",
-                configureWebpack(_config, isServer) {
-                    return isServer ? {resolve: {alias: {"https-proxy-agent": false}}} : {};
+                name: "yaml-loader",
+                configureWebpack() {
+                    return {module: {rules: [{test: /\.ya?ml$/, use: "yaml-loader"}]}};
                 },
             };
         },

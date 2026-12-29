@@ -35,8 +35,5 @@ jobs:
         run: npm run typecheck
 
       # Fails on compile errors and on broken links (onBrokenLinks: "throw").
-      # Rendering the API references needs more than the default heap of Node.js.
       - name: Build
         run: npm run build
-        env:
-          NODE_OPTIONS: --max-old-space-size=8192
