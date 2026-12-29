@@ -1,14 +1,12 @@
 ---
 title: Cloud Events
-description: HIP EHRbase publishes an event to RabbitMQ whenever an EHR or a composition is created, updated or deleted. The events follow the CloudEvents specification.
+description: HIP EHRbase publishes an event whenever an EHR or a composition is created, updated or deleted. The events follow the CloudEvents specification.
 ---
 
 # Cloud Events
 
 HIP EHRbase publishes an event whenever an EHR or a composition is created, updated or deleted. The events follow the
-[CloudEvents](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md) specification and are published to
-RabbitMQ, where any number of services can consume them. HIP uses these events to notify external systems through
-webhooks.
+[CloudEvents](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md) specification.
 
 In contrast to an [Event Trigger](04-Event-Trigger.md), no rules have to be defined. The events only contain
 identifiers and metadata, no clinical data.
@@ -26,22 +24,10 @@ identifiers and metadata, no clinical data.
 | `ag.vitagroup.hip.ehr.deleted`              | An EHR is deleted.                                                             |
 | `ag.vitagroup.hip.ehr.hard_deleted`         | An EHR is physically deleted using the [Admin API](../03-Explore/03-Admin-REST.md). |
 
-## Exchanges
-
-EHRbase declares one durable fanout exchange per group of events:
-
-| Exchange                               | Events             |
-|----------------------------------------|--------------------|
-| `hip.event.ehrbase-composition-events` | Composition events |
-| `hip.event.ehrbase-ehr-events`         | EHR events         |
-
-To receive the events, bind a queue to the exchange.
-
 ## Message
 
 A message is a CloudEvent in the
-[JSON format](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md). The attributes of
-the event are also available as message headers with the prefix `ce-`.
+[JSON format](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md).
 
 ```json
 {
@@ -98,35 +84,3 @@ The `data` of an event has the following fields:
 
 For the deletion of a composition, `version` is the version that has been deleted, and the fields from `templateId` to
 `contentTypes` are `null`.
-
-## Configuration
-
-Cloud Events are part of the [Event Trigger](04-Event-Trigger.md) feature, which has to be enabled as well.
-
-| ENV                              | .yml                               | Default     | Description                                |
-|----------------------------------|------------------------------------|-------------|--------------------------------------------|
-| `EVENTTRIGGER_HIPEVENTS_ENABLED` | `event-trigger.hipevents.enabled`  | `false`     | Enables the publishing of Cloud Events.    |
-| `HIP_EVENT_RABBITMQ_HOST`        | `hip.event.rabbitmq.host`          | `localhost` | RabbitMQ host.                             |
-| `HIP_EVENT_RABBITMQ_PORT`        | `hip.event.rabbitmq.port`          | `5672`      | RabbitMQ port.                             |
-| `HIP_EVENT_RABBITMQ_USERNAME`    | `hip.event.rabbitmq.username`      |             | RabbitMQ username.                         |
-| `HIP_EVENT_RABBITMQ_PASSWORD`    | `hip.event.rabbitmq.password`      |             | RabbitMQ password.                         |
-| `HIP_EVENT_RABBITMQ_VIRTUALHOST` | `hip.event.rabbitmq.virtual-host`  | `/`         | RabbitMQ virtual host.                     |
-| `HIP_EVENT_RABBITMQ_SSL_ENABLED` | `hip.event.rabbitmq.ssl.enabled`   | `false`     | Connects to RabbitMQ using TLS.            |
-
-The connection is independent of the RabbitMQ connection that Event Triggers use for their notifications.
-
-```yaml
-event-trigger:
-  enabled: true
-  hipevents:
-    enabled: true
-
-hip:
-  event:
-    rabbitmq:
-      host: rabbitmq.example.org
-      port: 5672
-      username: <username>
-      password: <password>
-      virtual-host: /
-```

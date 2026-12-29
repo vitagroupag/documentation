@@ -17,10 +17,14 @@ the API references are rendered from the OpenAPI files in `api/`.
   tables of edge cases.
 - **Do not promote deprecated features.** EHRbase plugins are deprecated: do not mention them and do not use them in
   examples.
+- **Enterprise features stay high level.** The pages in `docs/EHRbase/04-Enterprise-Features` say what a feature does
+  and show example payloads. They contain no configuration settings, no setup instructions and no details on how the
+  feature interacts with other systems.
 
 ## Conventions
 
-- Configuration options are documented as a table with the columns `ENV`, `.yml` and `Default`.
+- Configuration options of the open source EHRbase are documented as a table with the columns `ENV`, `.yml` and
+  `Default`.
 - Examples of requests, responses and error messages come from a running EHRbase instance, not from reading the code.
 - Relative links between pages use the file name, e.g. `[Security](04-Security.md#management)`.
 
