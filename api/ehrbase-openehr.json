@@ -67,22 +67,6 @@
         "operationId": "createEhrWithId",
         "parameters": [
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Prefer",
             "in": "header",
             "required": false,
@@ -94,6 +78,22 @@
             "name": "ehr_id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
             "schema": {
               "type": "string"
             }
@@ -110,11 +110,27 @@
         },
         "responses": {
           "201": {
-            "description": "Created, is returned when the EHR has been successfully created. The new EHR resource is returned in the body when the request's <code>Prefer</code> header value is <code>return=representation</code> , otherwise only headers are returned.",
+            "description": "Created, is returned when the EHR has been successfully created. The new EHR resource is returned in the body when the request's <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<ehr_id>\"}</code> when it is <code>return=identifier</code>, otherwise (<code>return=minimal</code> or no <code>Prefer</code> header) only headers are returned.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=minimal</code>, <code>return=identifier</code> or <code>return=representation</code>. Only sent when the request's <code>Prefer</code> header holds a supported <code>return</code> value.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ehr"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Ehr"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               }
             }
@@ -225,6 +241,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -254,11 +286,27 @@
         },
         "responses": {
           "200": {
-            "description": "OK, is returned when the EHR_STATUS is successfully updated, and the updated resource is returned in the body when <code>Prefer</code> header value is <code>return=representation</code>.",
+            "description": "OK, is returned when the EHR_STATUS is successfully updated, and the updated resource is returned in the body when <code>Prefer</code> header value is <code>return=representation</code>, or only its version uid <code>{\"uid\": \"<version_uid>\"}</code> when it is <code>return=identifier</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EhrStatus"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EhrStatus"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 },
                 "example": {
                   "archetype_node_id": "openEHR-EHR-EHR_STATUS.generic.v1",
@@ -279,7 +327,16 @@
             }
           },
           "204": {
-            "description": "No Content, is returned when the <code>Prefer</code> header is missing or is set to <code>return=minimal</code>"
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request, is returned when the request URL or body (if provided) could not be parsed or has invalid content."
@@ -288,7 +345,7 @@
             "description": "Not Found, is returned when an EHR with <code>ehr_id</code> does not exist."
           },
           "412": {
-            "description": "Precondition Failed, is returned when <code>If-Match</code> request header doesn't match the latest version on the service side. Returns also latest <code>version_uid</code> in the <code>Location</code> and <codeETag></code> headers."
+            "description": "Precondition Failed, is returned when <code>If-Match</code> request header doesn't match the latest version on the service side."
           }
         }
       }
@@ -421,22 +478,21 @@
             "in": "header",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "return=minimal"
+              "type": "string"
             }
           },
           {
-            "name": "openEHR-VERSION",
+            "name": "openehr-version",
             "in": "header",
-            "required": false,
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "openEHR-AUDIT_DETAILS",
+            "name": "openehr-audit-details",
             "in": "header",
-            "required": false,
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
             "schema": {
               "type": "string"
             }
@@ -454,21 +510,51 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
+            "description": "OK, is returned when the DIRECTORY has been successfully updated. The DIRECTORY is returned in the body when the <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<version_uid>\"}</code> when it is <code>return=identifier</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Folder"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Folder"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               }
             }
           },
           "204": {
-            "description": "No Content",
-            "content": {
-              "*/*": {
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "string"
                 }
               }
             }
@@ -478,7 +564,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "object"
                 }
               }
             }
@@ -488,7 +574,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "object"
                 }
               }
             }
@@ -498,7 +584,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "object"
                 }
               }
             }
@@ -525,22 +611,6 @@
             }
           },
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Content-Type",
             "in": "header",
             "required": true,
@@ -562,8 +632,23 @@
             "in": "header",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "return=minimal"
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -579,11 +664,51 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
-            "content": {
-              "*/*": {
+            "description": "Created, is returned when the DIRECTORY has been successfully created. The DIRECTORY is returned in the body when the <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<version_uid>\"}</code> when it is <code>return=identifier</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Folder"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Folder"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -593,7 +718,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "object"
                 }
               }
             }
@@ -603,7 +728,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Folder"
+                  "type": "object"
                 }
               }
             }
@@ -630,22 +755,6 @@
             }
           },
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Accept",
             "in": "header",
             "required": false,
@@ -660,6 +769,22 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/ObjectVersionId"
+            }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -805,22 +930,6 @@
         "operationId": "updateComposition",
         "parameters": [
           {
-            "name": "openehrVersion",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Content-Type",
             "in": "header",
             "required": false,
@@ -890,6 +999,22 @@
                 "FLAT"
               ]
             }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -919,24 +1044,59 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "OK, is returned when the COMPOSITION has been successfully updated. The COMPOSITION is returned in the body when the <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<version_uid>\"}</code> when it is <code>return=identifier</code>. The composition format follows the <code>Accept</code> header and the <code>format</code> parameter (JSON, XML, FLAT or STRUCTURED).",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Composition"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               },
               "application/xml": {
                 "schema": {
-                  "type": "string"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Composition"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               },
               "application/openehr.wt.flat.schema+json": {
                 "schema": {
-                  "type": "string"
+                  "type": "object"
                 }
               },
               "application/openehr.wt.structured.schema+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
                 "schema": {
                   "type": "string"
                 }
@@ -1674,28 +1834,27 @@
         "operationId": "createEhr",
         "parameters": [
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Prefer",
             "in": "header",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "return=minimal"
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1710,11 +1869,27 @@
         },
         "responses": {
           "201": {
-            "description": "Created, is returned when the EHR has been successfully created. The new EHR resource is returned in the body when the request's <code>Prefer</code>  header value is <code>return=representation</code> , otherwise only headers are returned.",
+            "description": "Created, is returned when the EHR has been successfully created. The new EHR resource is returned in the body when the request's <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<ehr_id>\"}</code> when it is <code>return=identifier</code>, otherwise (<code>return=minimal</code> or no <code>Prefer</code> header) only headers are returned.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=minimal</code>, <code>return=identifier</code> or <code>return=representation</code>. Only sent when the request's <code>Prefer</code> header holds a supported <code>return</code> value.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ehr"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Ehr"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               }
             }
@@ -1805,16 +1980,51 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Created, is returned when the CONTRIBUTION has been successfully created. The CONTRIBUTION is returned in the body when the <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<contribution_uid>\"}</code> when it is <code>return=identifier</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Contribution"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Contribution"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               },
               "application/xml": {
                 "schema": {
-                  "$ref": "#/components/schemas/Contribution"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Contribution"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1833,22 +2043,6 @@
         },
         "operationId": "createComposition",
         "parameters": [
-          {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "Content-Type",
             "in": "header",
@@ -1903,6 +2097,22 @@
                 "FLAT"
               ]
             }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -1932,16 +2142,39 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Created, is returned when the COMPOSITION has been successfully created. The COMPOSITION is returned in the body when the <code>Prefer</code> header value is <code>return=representation</code>, only its identifier <code>{\"uid\": \"<version_uid>\"}</code> when it is <code>return=identifier</code>. The composition format follows the <code>Accept</code> header and the <code>format</code> parameter (JSON, XML, FLAT or STRUCTURED).",
+            "headers": {
+              "Preference-Applied": {
+                "description": "The applied <code>return</code> preference: <code>return=identifier</code> or <code>return=representation</code>.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Composition"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               },
               "application/xml": {
                 "schema": {
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Composition"
+                    },
+                    {
+                      "$ref": "#/components/schemas/identifier"
+                    }
+                  ]
                 }
               },
               "application/openehr.wt.flat.schema+json": {
@@ -1952,6 +2185,18 @@
               "application/openehr.wt.structured.schema+json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content, is returned when the <code>Prefer</code> header is missing, holds no supported <code>return</code> value or is set to <code>return=minimal</code>.",
+            "headers": {
+              "Preference-Applied": {
+                "description": "<code>return=minimal</code>, only sent when the request's <code>Prefer</code> header asks for it.",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -3054,22 +3299,6 @@
         "operationId": "deleteComposition",
         "parameters": [
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "ehr_id",
             "in": "path",
             "required": true,
@@ -3081,6 +3310,22 @@
             "name": "preceding_version_uid",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-version",
+            "in": "header",
+            "description": "Version attributes of the commit, as comma-separated `key=\"value\"` pairs. Key: `lifecycle_state.code_string`, e.g. `lifecycle_state.code_string=\"532\"`. The deprecated REST 1.0.3 header `openEHR-VERSION.lifecycle_state`, with the key `code_string`, is also accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openehr-audit-details",
+            "in": "header",
+            "description": "Audit attributes of the commit, as comma-separated `key=\"value\"` pairs; the header may be repeated. Keys: `change_type.code_string`, `description.value`, `committer.name`, `committer.external_ref.id`, `committer.external_ref.namespace`, `committer.external_ref.type`, `system_id`, e.g. `change_type.code_string=\"251\", committer.name=\"Dr. Jane Doe\"`. Inside a value, write a quote as `\\\"` and a backslash as `\\\\`. Values outside ASCII are read as UTF-8, or as ISO-8859-1 when they are not valid UTF-8. The deprecated header `openEHR-AUDIT_DETAILS` (same keys) and the REST 1.0.3 headers `openEHR-AUDIT_DETAILS.change_type`, `openEHR-AUDIT_DETAILS.description` and `openEHR-AUDIT_DETAILS.committer` (keys relative to the attribute, e.g. `openEHR-AUDIT_DETAILS.committer: name=\"Dr. Jane Doe\"`) are also accepted.",
             "schema": {
               "type": "string"
             }
@@ -3192,10 +3437,10 @@
               "null"
             ]
           },
-          "semanticId": {
+          "fullId": {
             "type": "string"
           },
-          "fullId": {
+          "semanticId": {
             "type": "string"
           }
         }
@@ -3530,10 +3775,10 @@
           "path": {
             "type": "string"
           },
-          "is_modifiable": {
+          "is_queryable": {
             "type": "boolean"
           },
-          "is_queryable": {
+          "is_modifiable": {
             "type": "boolean"
           }
         }
@@ -3876,10 +4121,10 @@
           }
         }
       },
-      "ObjectVersionId": {
+      "identifier": {
         "type": "object",
         "properties": {
-          "value": {
+          "uid": {
             "type": "string"
           }
         }
@@ -3937,416 +4182,10 @@
           }
         }
       },
-      "QueryDefinitionResponseData": {
+      "ObjectVersionId": {
         "type": "object",
         "properties": {
-          "q": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "saved": {
-            "type": "string"
-          }
-        }
-      },
-      "MetaData": {
-        "type": "object",
-        "properties": {
-          "_href": {
-            "type": "string"
-          },
-          "_type": {
-            "type": "string"
-          },
-          "_schema_version": {
-            "type": "string"
-          },
-          "_created": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "_generator": {
-            "type": "string"
-          },
-          "_executed_aql": {
-            "type": "string"
-          }
-        }
-      },
-      "QueryResponseData": {
-        "type": "object",
-        "properties": {
-          "meta": {
-            "$ref": "#/components/schemas/MetaData"
-          },
-          "q": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "columns": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "items": {}
-            }
-          }
-        }
-      },
-      "Attestation": {
-        "type": "object",
-        "properties": {
-          "systemId": {
-            "type": "string"
-          },
-          "timeCommitted": {
-            "$ref": "#/components/schemas/DvDateTime"
-          },
-          "changeType": {
-            "$ref": "#/components/schemas/DvCodedText"
-          },
-          "description": {
-            "$ref": "#/components/schemas/DvText"
-          },
-          "committer": {
-            "$ref": "#/components/schemas/PartyProxy"
-          },
-          "attestedView": {
-            "$ref": "#/components/schemas/DvMultimedia"
-          },
-          "proof": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "items": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/DvEHRURI"
-            }
-          },
-          "reason": {
-            "$ref": "#/components/schemas/DvText"
-          },
-          "pending": {
-            "type": "boolean"
-          }
-        }
-      },
-      "AuditDetails": {
-        "type": "object",
-        "properties": {
-          "systemId": {
-            "type": "string"
-          },
-          "timeCommitted": {
-            "$ref": "#/components/schemas/DvDateTime"
-          },
-          "changeType": {
-            "$ref": "#/components/schemas/DvCodedText"
-          },
-          "description": {
-            "$ref": "#/components/schemas/DvText"
-          },
-          "committer": {
-            "$ref": "#/components/schemas/PartyProxy"
-          }
-        }
-      },
-      "CONTRIBUTION": {
-        "type": "object",
-        "properties": {
-          "uid": {
-            "$ref": "#/components/schemas/HierObjectId"
-          },
-          "audit": {
-            "$ref": "#/components/schemas/AuditDetails"
-          },
-          "versions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OriginalVersionRMObject"
-            }
-          }
-        }
-      },
-      "DvMultimedia": {
-        "type": "object",
-        "properties": {
-          "charset": {
-            "$ref": "#/components/schemas/CodePhrase"
-          },
-          "language": {
-            "$ref": "#/components/schemas/CodePhrase"
-          },
-          "alternateText": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "uri": {
-            "$ref": "#/components/schemas/DvURI"
-          },
-          "data": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "byte"
-          },
-          "mediaType": {
-            "$ref": "#/components/schemas/CodePhrase"
-          },
-          "compressionAlgorithm": {
-            "$ref": "#/components/schemas/CodePhrase"
-          },
-          "integrityCheck": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "byte"
-          },
-          "integrityCheckAlgorithm": {
-            "$ref": "#/components/schemas/CodePhrase"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "thumbnail": {
-            "$ref": "#/components/schemas/DvMultimedia"
-          }
-        }
-      },
-      "OriginalVersionRMObject": {
-        "type": "object",
-        "properties": {
-          "contribution": {
-            "$ref": "#/components/schemas/ObjectRefObjectId"
-          },
-          "signature": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "commitAudit": {
-            "$ref": "#/components/schemas/AuditDetails"
-          },
-          "uid": {
-            "$ref": "#/components/schemas/ObjectVersionId"
-          },
-          "precedingVersionUid": {
-            "$ref": "#/components/schemas/ObjectVersionId"
-          },
-          "otherInputVersionUids": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ObjectVersionId"
-            }
-          },
-          "lifecycleState": {
-            "$ref": "#/components/schemas/DvCodedText"
-          },
-          "attestations": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Attestation"
-            }
-          },
-          "data": {
-            "$ref": "#/components/schemas/RMObject"
-          },
-          "branch": {
-            "type": "boolean"
-          },
-          "canonicalForm": {
-            "type": "string"
-          }
-        }
-      },
-      "RMObject": {
-        "type": "null"
-      },
-      "Contribution": {
-        "type": "object",
-        "properties": {
-          "uid": {
-            "$ref": "#/components/schemas/HierObjectId"
-          },
-          "versions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ObjectRefObjectId"
-            }
-          },
-          "audit": {
-            "$ref": "#/components/schemas/AuditDetails"
-          }
-        }
-      },
-      "TemplateResponseData": {},
-      "SystemOptionsDto": {
-        "type": "object",
-        "properties": {
-          "solution": {
-            "type": "string"
-          },
-          "solution_version": {
-            "type": "string"
-          },
-          "vendor": {
-            "type": "string"
-          },
-          "restapi_specs_version": {
-            "type": "string"
-          },
-          "conformance_profile": {
-            "type": "string"
-          },
-          "endpoints": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "VersionedEhrStatus": {
-        "type": "object",
-        "properties": {
-          "uid": {
-            "$ref": "#/components/schemas/HierObjectId"
-          },
-          "ownerId": {
-            "$ref": "#/components/schemas/ObjectRefObjectId"
-          },
-          "timeCreated": {
-            "$ref": "#/components/schemas/DvDateTime"
-          }
-        }
-      },
-      "OriginalVersionEhrStatus": {
-        "type": "object",
-        "properties": {
-          "contribution": {
-            "$ref": "#/components/schemas/ObjectRefObjectId"
-          },
-          "signature": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "commitAudit": {
-            "$ref": "#/components/schemas/AuditDetails"
-          },
-          "uid": {
-            "$ref": "#/components/schemas/ObjectVersionId"
-          },
-          "precedingVersionUid": {
-            "$ref": "#/components/schemas/ObjectVersionId"
-          },
-          "otherInputVersionUids": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ObjectVersionId"
-            }
-          },
-          "lifecycleState": {
-            "$ref": "#/components/schemas/DvCodedText"
-          },
-          "attestations": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Attestation"
-            }
-          },
-          "data": {
-            "$ref": "#/components/schemas/EhrStatus"
-          },
-          "branch": {
-            "type": "boolean"
-          },
-          "canonicalForm": {
-            "type": "string"
-          }
-        }
-      },
-      "RevisionHistory": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RevisionHistoryItem"
-            }
-          }
-        }
-      },
-      "RevisionHistoryItem": {
-        "type": "object",
-        "properties": {
-          "versionId": {
-            "$ref": "#/components/schemas/ObjectVersionId"
-          },
-          "audits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditDetails"
-            }
-          }
-        }
-      },
-      "VERSIONED_COMPOSITION": {
-        "type": "object",
-        "properties": {
-          "uid": {
-            "$ref": "#/components/schemas/HierObjectId"
-          },
-          "owner_id": {
-            "$ref": "#/components/schemas/ObjectRefObjectId"
-          },
-          "time_created": {
-            "type": "string"
-          },
-          "_type": {
+          "value": {
             "type": "string"
           }
         }
@@ -4483,6 +4322,455 @@
           }
         }
       },
+      "Participation": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "$ref": "#/components/schemas/DvText"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/DvCodedText"
+          },
+          "time": {
+            "$ref": "#/components/schemas/DvIntervalDvDateTime"
+          },
+          "performer": {
+            "$ref": "#/components/schemas/PartyProxy"
+          }
+        }
+      },
+      "PathSegment": {
+        "type": "object",
+        "properties": {
+          "nodeName": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "archetypeRef": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "QueryDefinitionResponseData": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "saved": {
+            "type": "string"
+          }
+        }
+      },
+      "MetaData": {
+        "type": "object",
+        "properties": {
+          "_href": {
+            "type": "string"
+          },
+          "_type": {
+            "type": "string"
+          },
+          "_schema_version": {
+            "type": "string"
+          },
+          "_created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "_generator": {
+            "type": "string"
+          },
+          "_executed_aql": {
+            "type": "string"
+          }
+        }
+      },
+      "QueryResponseData": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/MetaData"
+          },
+          "q": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      },
+      "AuditDetails": {
+        "type": "object",
+        "properties": {
+          "systemId": {
+            "type": "string"
+          },
+          "timeCommitted": {
+            "$ref": "#/components/schemas/DvDateTime"
+          },
+          "changeType": {
+            "$ref": "#/components/schemas/DvCodedText"
+          },
+          "description": {
+            "$ref": "#/components/schemas/DvText"
+          },
+          "committer": {
+            "$ref": "#/components/schemas/PartyProxy"
+          }
+        }
+      },
+      "Contribution": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "$ref": "#/components/schemas/HierObjectId"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObjectRefObjectId"
+            }
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditDetails"
+          }
+        }
+      },
+      "Attestation": {
+        "type": "object",
+        "properties": {
+          "systemId": {
+            "type": "string"
+          },
+          "timeCommitted": {
+            "$ref": "#/components/schemas/DvDateTime"
+          },
+          "changeType": {
+            "$ref": "#/components/schemas/DvCodedText"
+          },
+          "description": {
+            "$ref": "#/components/schemas/DvText"
+          },
+          "committer": {
+            "$ref": "#/components/schemas/PartyProxy"
+          },
+          "attestedView": {
+            "$ref": "#/components/schemas/DvMultimedia"
+          },
+          "proof": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DvEHRURI"
+            }
+          },
+          "reason": {
+            "$ref": "#/components/schemas/DvText"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CONTRIBUTION": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "$ref": "#/components/schemas/HierObjectId"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditDetails"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OriginalVersionRMObject"
+            }
+          }
+        }
+      },
+      "DvMultimedia": {
+        "type": "object",
+        "properties": {
+          "charset": {
+            "$ref": "#/components/schemas/CodePhrase"
+          },
+          "language": {
+            "$ref": "#/components/schemas/CodePhrase"
+          },
+          "alternateText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uri": {
+            "$ref": "#/components/schemas/DvURI"
+          },
+          "data": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "byte"
+          },
+          "mediaType": {
+            "$ref": "#/components/schemas/CodePhrase"
+          },
+          "compressionAlgorithm": {
+            "$ref": "#/components/schemas/CodePhrase"
+          },
+          "integrityCheck": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "byte"
+          },
+          "integrityCheckAlgorithm": {
+            "$ref": "#/components/schemas/CodePhrase"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "thumbnail": {
+            "$ref": "#/components/schemas/DvMultimedia"
+          }
+        }
+      },
+      "OriginalVersionRMObject": {
+        "type": "object",
+        "properties": {
+          "contribution": {
+            "$ref": "#/components/schemas/ObjectRefObjectId"
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commitAudit": {
+            "$ref": "#/components/schemas/AuditDetails"
+          },
+          "uid": {
+            "$ref": "#/components/schemas/ObjectVersionId"
+          },
+          "precedingVersionUid": {
+            "$ref": "#/components/schemas/ObjectVersionId"
+          },
+          "otherInputVersionUids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ObjectVersionId"
+            }
+          },
+          "lifecycleState": {
+            "$ref": "#/components/schemas/DvCodedText"
+          },
+          "attestations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Attestation"
+            }
+          },
+          "data": {
+            "$ref": "#/components/schemas/RMObject"
+          },
+          "canonicalForm": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RMObject": {
+        "type": "null"
+      },
+      "TemplateResponseData": {},
+      "SystemOptionsDto": {
+        "type": "object",
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "solution_version": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "restapi_specs_version": {
+            "type": "string"
+          },
+          "conformance_profile": {
+            "type": "string"
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "VersionedEhrStatus": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "$ref": "#/components/schemas/HierObjectId"
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/ObjectRefObjectId"
+          },
+          "timeCreated": {
+            "$ref": "#/components/schemas/DvDateTime"
+          }
+        }
+      },
+      "OriginalVersionEhrStatus": {
+        "type": "object",
+        "properties": {
+          "contribution": {
+            "$ref": "#/components/schemas/ObjectRefObjectId"
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commitAudit": {
+            "$ref": "#/components/schemas/AuditDetails"
+          },
+          "uid": {
+            "$ref": "#/components/schemas/ObjectVersionId"
+          },
+          "precedingVersionUid": {
+            "$ref": "#/components/schemas/ObjectVersionId"
+          },
+          "otherInputVersionUids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ObjectVersionId"
+            }
+          },
+          "lifecycleState": {
+            "$ref": "#/components/schemas/DvCodedText"
+          },
+          "attestations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Attestation"
+            }
+          },
+          "data": {
+            "$ref": "#/components/schemas/EhrStatus"
+          },
+          "canonicalForm": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RevisionHistory": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RevisionHistoryItem"
+            }
+          }
+        }
+      },
+      "RevisionHistoryItem": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "$ref": "#/components/schemas/ObjectVersionId"
+          },
+          "audits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditDetails"
+            }
+          }
+        }
+      },
+      "VERSIONED_COMPOSITION": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "$ref": "#/components/schemas/HierObjectId"
+          },
+          "owner_id": {
+            "$ref": "#/components/schemas/ObjectRefObjectId"
+          },
+          "time_created": {
+            "type": "string"
+          },
+          "_type": {
+            "type": "string"
+          }
+        }
+      },
       "OriginalVersionComposition": {
         "type": "object",
         "properties": {
@@ -4528,46 +4816,11 @@
           "data": {
             "$ref": "#/components/schemas/Composition"
           },
-          "branch": {
-            "type": "boolean"
-          },
           "canonicalForm": {
             "type": "string"
-          }
-        }
-      },
-      "Participation": {
-        "type": "object",
-        "properties": {
-          "function": {
-            "$ref": "#/components/schemas/DvText"
           },
-          "mode": {
-            "$ref": "#/components/schemas/DvCodedText"
-          },
-          "time": {
-            "$ref": "#/components/schemas/DvIntervalDvDateTime"
-          },
-          "performer": {
-            "$ref": "#/components/schemas/PartyProxy"
-          }
-        }
-      },
-      "PathSegment": {
-        "type": "object",
-        "properties": {
-          "nodeName": {
-            "type": "string"
-          },
-          "nodeId": {
-            "type": "string"
-          },
-          "archetypeRef": {
-            "type": "string"
-          },
-          "index": {
-            "type": "integer",
-            "format": "int32"
+          "branch": {
+            "type": "boolean"
           }
         }
       },
