@@ -26,17 +26,22 @@ the API references are rendered from the OpenAPI files in `api/`.
 
 ## API references
 
+- The API references are rendered with [Scalar](https://github.com/scalar/scalar). Each OpenAPI file has a page in
+  `src/pages/api/hip-ehrbase` that passes it to the `ApiReference` component.
+- Links to a section of an API reference use the anchors `#tag/<tag>` and `#tag/<tag>/operation/<operationId>`. In
+  the tag name every run of characters other than letters, digits, `_` and `.` becomes a `-`, e.g.
+  `/api/hip-ehrbase/openehr#tag/ADL-1.4-TEMPLATE`.
 - The files in `api/` are exports of `/ehrbase/v3/api-docs/<group>` of a running EHRbase, stored pretty-printed with
   the server URL `http://localhost:8080/ehrbase`.
 - `api/ehrbase-admin.json` also contains the EHR merge endpoints of HIP EHRbase. An export of the open source version
   does not have them, so keep them when the file is regenerated.
+- `api/ehrbase-admin.json` leaves out `DELETE /rest/admin/ehr/{ehr_id}/contribution/{contribution_id}`. EHRbase always
+  answers it with `501 Not Implemented`, so remove it again when the file is regenerated.
 - `api/ehrbase-tags-experimental.json` and `api/hip-ehrbase-enterprise.yml` are maintained by hand.
 
 ## Build
 
-- Node 20 or newer.
-- Run `npm run build` before committing. It fails on broken links.
+- Node 22 or newer.
+- Run `npm run build` before committing. It fails on broken links and anchors.
 - `npm run typecheck` checks the TypeScript sources.
 - `.github/workflows/build.yml` runs install, typecheck and build for every pull request and for `main`.
-- On Linux the build needs more than the default 4 GB heap of Node.js, because of the server-side rendering of the
-  API references. Use `NODE_OPTIONS=--max-old-space-size=8192`.
