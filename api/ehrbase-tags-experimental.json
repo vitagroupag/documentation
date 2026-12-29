@@ -30,22 +30,6 @@
         "operationId": "getEhrStatusItemTags",
         "parameters": [
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "ehr_id",
             "in": "path",
             "description": "Identifier of owner object, such as EHR.",
@@ -106,22 +90,6 @@
         "description": "Bulk creation/update of tags. Tags without IDs are created, those with IDs are updated.",
         "operationId": "upsertEhrStatusItemTags",
         "parameters": [
-          {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "Prefer",
             "in": "header",
@@ -199,22 +167,6 @@
         "operationId": "deleteEhrStatusItemTags",
         "parameters": [
           {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "ehr_id",
             "in": "path",
             "description": "Identifier of owner object, such as EHR.",
@@ -268,22 +220,6 @@
         "description": "Returns all tags for or filters based on the given ids and/or keys.",
         "operationId": "getCompositionItemTags",
         "parameters": [
-          {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "ehr_id",
             "in": "path",
@@ -345,22 +281,6 @@
         "description": "Bulk creation/update of tags. Tags without IDs are created, those with IDs are updated.",
         "operationId": "upsertCompositionItemTags",
         "parameters": [
-          {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "Prefer",
             "in": "header",
@@ -437,22 +357,6 @@
         "description": "Deletes all tags for matching the given uuid or ItemTag.id.",
         "operationId": "deleteCompositionItemTags",
         "parameters": [
-          {
-            "name": "openEHR-VERSION",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "openEHR-AUDIT_DETAILS",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "ehr_id",
             "in": "path",
