@@ -19,7 +19,11 @@ const config: Config = {
     projectName: "EHRbase", // Usually your repo name.
 
     onBrokenLinks: "throw",
-    onBrokenMarkdownLinks: "warn",
+    markdown: {
+        hooks: {
+            onBrokenMarkdownLinks: "warn",
+        },
+    },
 
     // Even if you don't use internationalization, you can use this field to set
     // useful metadata like html lang. For example, if your site is Chinese, you
@@ -81,6 +85,20 @@ const config: Config = {
                 },
             },
         ],
+    ],
+
+    plugins: [
+        // Redoc's OpenAPI parser pulls the Node build of the "debug" package into the server bundle through
+        // "https-proxy-agent". The webpack defines of the Redoc theme turn it into invalid JavaScript, which
+        // breaks the static site generation. The proxy agent is not needed to render the API reference.
+        function redocServerBundleFix() {
+            return {
+                name: "redoc-server-bundle-fix",
+                configureWebpack(_config, isServer) {
+                    return isServer ? {resolve: {alias: {"https-proxy-agent": false}}} : {};
+                },
+            };
+        },
     ],
 
     themeConfig: {
