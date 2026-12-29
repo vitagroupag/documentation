@@ -490,50 +490,6 @@
             }
           }
         }
-      },
-      "delete": {
-        "tags": [
-          "Admin - Contribution"
-        ],
-        "summary": "Not supported since 2.0.0",
-        "operationId": "deleteContribution",
-        "parameters": [
-          {
-            "name": "ehr_id",
-            "in": "path",
-            "description": "Target EHR id to update contribution inside.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "contribution_id",
-            "in": "path",
-            "description": "Target Contribution id to update",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "501": {
-            "description": "Contribution delete is not supported since 2.0.0.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminDeleteResponseData"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminDeleteResponseData"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/rest/admin/status": {

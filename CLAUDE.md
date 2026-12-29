@@ -35,6 +35,8 @@ the API references are rendered from the OpenAPI files in `api/`.
   the server URL `http://localhost:8080/ehrbase`.
 - `api/ehrbase-admin.json` also contains the EHR merge endpoints of HIP EHRbase. An export of the open source version
   does not have them, so keep them when the file is regenerated.
+- `api/ehrbase-admin.json` leaves out `DELETE /rest/admin/ehr/{ehr_id}/contribution/{contribution_id}`. EHRbase always
+  answers it with `501 Not Implemented`, so remove it again when the file is regenerated.
 - `api/ehrbase-tags-experimental.json` and `api/hip-ehrbase-enterprise.yml` are maintained by hand.
 
 ## Build
