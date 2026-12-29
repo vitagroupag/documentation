@@ -36,4 +36,7 @@ the API references are rendered from the OpenAPI files in `api/`.
 
 - Node 20 or newer.
 - Run `npm run build` before committing. It fails on broken links.
-- `npx tsc --noEmit` checks the TypeScript sources.
+- `npm run typecheck` checks the TypeScript sources.
+- `.github/workflows/build.yml` runs install, typecheck and build for every pull request and for `main`.
+- On Linux the build needs more than the default 4 GB heap of Node.js, because of the server-side rendering of the
+  API references. Use `NODE_OPTIONS=--max-old-space-size=8192`.
